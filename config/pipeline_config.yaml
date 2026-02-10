@@ -1,0 +1,76 @@
+# Data Loading and Cataloging Pipeline Configuration
+# --------------------------------------------------
+# This file defines the pipeline parameters for ingesting market data
+# into a NautilusTrader ParquetDataCatalog.
+
+# Catalog settings
+catalog:
+  # Path where the Parquet catalog is stored (absolute or relative)
+  path: "./data_catalog"
+  # Filesystem protocol: "file" for local, "s3" for AWS S3, "gcs" for Google Cloud
+  fs_protocol: "file"
+  # Maximum rows per Parquet row group (affects read performance)
+  max_rows_per_group: 5000
+
+# Instrument definitions
+instruments:
+  # Each instrument entry maps a logical name to its specification
+  - name: "EURUSD_FUTURE"
+    type: "futures_contract"
+    symbol: "6EH4"
+    venue: "XCME"
+    currency: "USD"
+    price_precision: 5
+    size_precision: 0
+    expiry: "2024-03-15"
+
+  - name: "BTCUSDT"
+    type: "currency_pair"
+    symbol: "BTCUSDT"
+    venue: "BINANCE"
+    base_currency: "BTC"
+    quote_currency: "USDT"
+    price_precision: 2
+    size_precision: 6
+
+  - name: "ETHUSDT"
+    type: "currency_pair"
+    symbol: "ETHUSDT"
+    venue: "BINANCE"
+    base_currency: "ETH"
+    quote_currency: "USDT"
+    price_precision: 2
+    size_precision: 5
+
+# Data sources
+data_sources:
+  # Each source defines a file and how to load it
+  - name: "eurusd_1min_bars"
+    file_path: "examples/data/sample_bars.csv"
+    data_type: "bars"  # bars | trade_ticks | quote_ticks
+    instrument: "EURUSD_FUTURE"
+    bar_spec: "1-MINUTE-LAST"
+    csv_options:
+      separator: ","
+      timestamp_column: "timestamp"
+      timestamp_format: "%Y-%m-%d %H:%M:%S"
+
+  - name: "btcusdt_trades"
+    file_path: "examples/data/sample_trades.csv"
+    data_type: "trade_ticks"
+    instrument: "BTCUSDT"
+    csv_options:
+      separator: ","
+      timestamp_column: "timestamp"
+      timestamp_format: "%Y-%m-%dT%H:%M:%S.%f"
+
+# Wrangler options
+wrangler:
+  # Nanosecond offset added to ts_init to simulate network latency
+  ts_init_delta: 0
+  # Default volume used when volume column is missing
+  default_volume: 1000000.0
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG | INFO | WARNING | ERROR
